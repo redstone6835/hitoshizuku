@@ -1261,8 +1261,8 @@ impl EgressChannel {
         if !self.lifecycle.0.active.load(Ordering::Acquire) {
             return Err(work);
         }
-        self.lifecycle.0.pushers.fetch_add(1, Ordering::Release);
-        if !self.lifecycle.0.active.load(Ordering::Acquire) {
+        self.lifecycle.0.pushers.fetch_add(1, Ordering::SeqCst);
+        if !self.lifecycle.0.active.load(Ordering::SeqCst) {
             self.lifecycle.0.pushers.fetch_sub(1, Ordering::Release);
             return Err(work);
         }
@@ -1320,8 +1320,8 @@ impl EgressChannel {
     }
 
     fn deactivate(&self) {
-        self.lifecycle.0.active.store(false, Ordering::Release);
-        while self.lifecycle.0.pushers.load(Ordering::Acquire) != 0 {
+        self.lifecycle.0.active.store(false, Ordering::SeqCst);
+        while self.lifecycle.0.pushers.load(Ordering::SeqCst) != 0 {
             let _ = sched::operation::sched_yield();
         }
         for ring in &self.rings {
