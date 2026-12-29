@@ -6,7 +6,6 @@
 //! HCCHAR/HCTSIZ/HCDMA/HCINT 编程，轮询 XFERCOMP/CHHLTD 完成。
 //! 不启用任何全局中断（GINTMSK=0），全部传输为同步轮询。
 
-use core::sync::atomic::compiler_fence;
 
 use general::dev::dma::DmaContext;
 use vfs::sync::Spinlock;
@@ -166,7 +165,7 @@ impl Dwc2Hcd {
                 | pid,
         );
         self.write32(self.chan(channel, 0x14), buffer as u32);
-        compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        hal::memory::device_io_barrier();
         let mut char = ((u32::from(dev_addr) & 0x7f) << DWC2_HCCHAR_DEVADDR_SHIFT)
             | ((u32::from(ep & 0x0f)) << DWC2_HCCHAR_EPNUM_SHIFT)
             | eptype

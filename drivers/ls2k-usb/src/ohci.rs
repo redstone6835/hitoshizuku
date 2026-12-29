@@ -10,7 +10,6 @@
 use alloc::collections::BTreeMap;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::sync::atomic::compiler_fence;
 
 use general::dev::dma::{DmaBuffer, DmaContext, DmaDirection};
 use vfs::sync::Spinlock;
@@ -196,7 +195,7 @@ impl OhciHcd {
         } else {
             first
         };
-        compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        hal::memory::device_io_barrier();
     }
 
     fn unlink_ed(&self, list_head: usize, ed: usize) {
@@ -217,7 +216,7 @@ impl OhciHcd {
             current = ((next & !0xf) - self.ed_pool.dma_addr() as u32) as usize
                 / core::mem::size_of::<OhciEd>();
         }
-        compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        hal::memory::device_io_barrier();
     }
 
     fn stop_queue(&self, mask: u32) {

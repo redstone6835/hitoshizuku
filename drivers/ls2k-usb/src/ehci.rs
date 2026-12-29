@@ -11,7 +11,7 @@
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, Ordering, compiler_fence};
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use general::dev::dma::{DmaBorrowedMapping, DmaBuffer, DmaContext, DmaDirection};
 use vfs::sync::Spinlock;
@@ -414,7 +414,7 @@ impl EhciHcd {
         let first = head.next;
         head.next = qh_next(self.qh_dma_u32(qh));
         self.qh_mut(qh).next = first;
-        compiler_fence(Ordering::SeqCst);
+        hal::memory::device_io_barrier();
     }
 
     fn unlink_qh(&self, qh: usize) -> bool {
@@ -448,7 +448,7 @@ impl EhciHcd {
             }
             current = index;
         }
-        compiler_fence(Ordering::SeqCst);
+        hal::memory::device_io_barrier();
         unlinked
     }
 
