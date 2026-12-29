@@ -109,11 +109,11 @@ impl VirtioBlkOperationGate {
             return None;
         }
         self.active
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |active| {
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |active| {
                 active.checked_add(1)
             })
             .ok()?;
-        if self.quiescing.load(Ordering::Acquire) {
+        if self.quiescing.load(Ordering::SeqCst) {
             self.active.fetch_sub(1, Ordering::AcqRel);
             return None;
         }
@@ -121,14 +121,14 @@ impl VirtioBlkOperationGate {
     }
 
     pub(super) fn quiesce(&self, spin_limit: u32) -> bool {
-        self.quiescing.store(true, Ordering::Release);
+        self.quiescing.store(true, Ordering::SeqCst);
         for _ in 0..spin_limit {
-            if self.active.load(Ordering::Acquire) == 0 {
+            if self.active.load(Ordering::SeqCst) == 0 {
                 return true;
             }
             core::hint::spin_loop();
         }
-        self.active.load(Ordering::Acquire) == 0
+        self.active.load(Ordering::SeqCst) == 0
     }
 }
 
